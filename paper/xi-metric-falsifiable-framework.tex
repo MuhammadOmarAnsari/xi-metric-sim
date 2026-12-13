@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 
-\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage[letterpaper,margin=1.0in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
@@ -11,6 +11,8 @@
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
 
 \definecolor{accent}{HTML}{0F7A52}
@@ -25,12 +27,18 @@
 \titlespacing*{\section}{0pt}{2.2ex plus 0.4ex}{1.0ex}
 \titlespacing*{\subsection}{0pt}{1.8ex plus 0.3ex}{0.7ex}
 
-\setstretch{1.22}
+\setstretch{1.14}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{1.5em}
 
 \newcommand{\AUROC}{\operatorname{AUROC}}
 \newcommand{\dd}{\mathrm{d}}
+\newcommand{\statusbox}[1]{%
+  \begin{center}
+  \setlength{\fboxsep}{10pt}%
+  \fcolorbox{accent}{white}{\begin{minipage}{0.88\linewidth}\small #1\end{minipage}}
+  \end{center}}
 
 \begin{document}
 
@@ -56,25 +64,62 @@ Mumbai, India\par}
 
 \vspace{0.9cm}
 {\small
-Document Version: 2.2\\
+Document Version: 2.3\\
 Date: December 2026\\
 Classification: Working Draft\par}
 
 \vspace{0.9cm}
 {\footnotesize
-Version 2.2 corrects the combinatorial identification of 877, the M\"obius value,
-the Stirling-number label, and the pre-specification wording. The argument and
-structure are unchanged.\par}
+Version 2.3 clarifies the seven-parameter selection, reframes the 877-parcel
+mapping as a proposed custom parcellation, adds the synthetic toy simulation,
+references, and statistical caveats. The 877 = $B_7$ result is unchanged.\par}
 
 \end{titlepage}
 
+\begin{abstract}
+\noindent
+This working note studies a toy model that maps the 877 partitions of a
+7-element set to a network of law-nodes and defines a stability score $\Xi$
+from entropy and correlation. The combinatorial count is the seventh Bell
+number, $B_7=877$ (OEIS A000110), not the number of antichains in the
+partition lattice. We derive a Lyapunov energy for a gradient-flow model,
+define $\Xi$ as a proxy for that energy, and describe a proposed AUROC
+falsification protocol. A synthetic 877-node simulation shows that $\Xi$ is
+computable and non-trivial; it is not the EEG/fMRI experiment. The note is a
+working draft, not a proven theory of consciousness.
+\end{abstract}
+
+\statusbox{\textbf{Status and scope.} This is a working draft, not a peer-reviewed
+paper. The 877 count is a combinatorial fact. The network dynamics is a toy
+model, the 877-parcel mapping is a proposed design, and the empirical AUROC
+protocol has not been run. The consciousness interpretation remains speculative.}
+
 \section{Introduction: Why This Document Exists}
 
-This document serves three purposes simultaneously: (1) to rigorously derive the number 877 from first combinatorial principles, proving it is not arbitrary; (2) to refine the $\Xi$-metric into a form that is mathematically closed, computationally tractable, and empirically testable; and (3) to establish a pre-specified falsification protocol---the AUROC bet---that makes the theory scientifically meaningful rather than philosophically decorative.
+This document serves three purposes simultaneously: (1) to derive the number 877 from first combinatorial principles and show that it is not arbitrary; (2) to refine the $\Xi$-metric into a form that is mathematically closed, computationally tractable, and empirically testable; and (3) to establish a pre-specified falsification protocol---the AUROC bet---that makes the theory scientifically meaningful rather than philosophically decorative. Section~2 derives the count. Section~3 builds the metric. Section~4 presents a synthetic toy simulation. Section~5 defines the empirical bet. Section~6 records the methodological choices, and Section~7 summarizes the status.
 
 \textbf{Why every step is documented.} In consciousness research, the boundary between rigorous science and sophisticated speculation is razor-thin. Every choice made in this framework---every constant, every inequality, every threshold---must be justified by either mathematical necessity or empirical calibration. Where a choice is arbitrary, we say so explicitly. Where it is derived, we show the derivation. This transparency is not pedantic; it is the only defense against the theory collapsing under scrutiny.
 
 The +1 Theory claims that individual consciousness can be modeled as a compact manifold $S$ over which 877 interdependent law-nodes flow, stabilized by a meta-node $\sigma$ constrained by the +1 principle ($\sigma \notin S$). This document derives the 877 count, operationalizes the stability metric $\Xi$, and states exactly what observations would invalidate the entire framework.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\rowcolor{headbg}\color{white}\textbf{Symbol} & \color{white}\textbf{Meaning}\\
+\midrule
+$B_n$ & Bell number: partitions of an $n$-element set\\
+$S(n,k)$ & Stirling number of the second kind\\
+$\Pi_7$ & partition lattice of a 7-element set\\
+$\mu(\hat{0},\hat{1})$ & M\"obius value from bottom to top of $\Pi_7$\\
+$H_i$ & Shannon entropy of node $i$\\
+$C_{ij}$ & Pearson correlation between nodes $i$ and $j$\\
+$s_i$ & softmax stabilizer weight of node $i$\\
+$I_i$ & integration coefficient of node $i$\\
+$\Xi$ & stability score\\
+$\varepsilon$ & small constant, $10^{-6}$\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \section{The Combinatorial Derivation of 877}
 
@@ -82,7 +127,7 @@ The +1 Theory claims that individual consciousness can be modeled as a compact m
 
 The claim is that 877 represents the number of unique relational structures among 7 fundamental physical elements and their interrelations. But ``unique relational structures'' is vague. To make it rigorous, we need a mathematical object that counts exactly these structures without overcounting or undercounting.
 
-\textbf{Why 7 elements?} The choice of 7 is grounded in the Standard Model of particle physics, which contains 7 fundamental quantities: the three gauge couplings ($g_1,g_2,g_3$), the Higgs vacuum expectation value ($v$), the Higgs mass ($m_H$), and the two parameters of the CKM matrix that are not fixed by symmetry ($\theta_{12}$ and $\delta_{\mathrm{CP}}$). This is not mystical numerology; it is the minimal set of free parameters that must be measured experimentally. Whether this is the ``correct'' 7 is debatable, but it is empirically motivated, not arbitrary.
+\textbf{Why 7 elements?} The choice of 7 is drawn from the Standard Model of particle physics. This note uses a reduced set of seven parameters: the three gauge couplings ($g_1,g_2,g_3$), the Higgs vacuum expectation value ($v$), the Higgs mass ($m_H$), and two CKM parameters ($\theta_{12}$ and $\delta_{\mathrm{CP}}$) \cite{pdg}. The Standard Model has more free parameters than this. The seven are a modeling choice chosen to span the gauge, Higgs, and flavor sectors; they are not a claim that the full parameter set has seven elements. The choice is empirically motivated, not mystical.
 
 \subsection{The Partition Lattice}
 
@@ -105,15 +150,44 @@ M\"obius function $\mu(\hat{0},\hat{1})$ & $+720$ & $(-1)^{n-1}(n-1)!$\\
 \end{tabular}
 \end{center}
 
+The width row is a correct statement about antichains. The error corrected in version~2.2 was the separate claim that the \emph{total} number of antichains equals 877. The total number of partitions is $B_7$, and the largest antichain has size $S(7,4)$. The M\"obius value follows from the standard formula $\mu(\hat{0},\hat{1})=(-1)^{n-1}(n-1)!$ \cite{rota,stanley}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  every node/.style={draw=accent, rounded corners=3pt, fill=white, font=\small, inner sep=5pt},
+  edge/.style={draw=accent!55, line width=0.8pt},
+  level distance=1.7cm
+]
+\node (bottom) at (0,0) {$1|2|3$};
+\node (left) at (-2.2,1.7) {$12|3$};
+\node (mid) at (0,1.7) {$13|2$};
+\node (right) at (2.2,1.7) {$23|1$};
+\node (top) at (0,3.4) {$123$};
+\draw[edge] (bottom) -- (left);
+\draw[edge] (bottom) -- (mid);
+\draw[edge] (bottom) -- (right);
+\draw[edge] (left) -- (top);
+\draw[edge] (mid) -- (top);
+\draw[edge] (right) -- (top);
+\end{tikzpicture}
+\caption{The partition lattice $\Pi_3$ has five elements. The Bell number $B_3=5$ counts the partitions themselves, not the ten antichains between them.}
+\label{fig:pi3}
+\end{figure}
+
 \subsection{The Bell Number}
 
-The right combinatorial object is the set of partitions itself. The number 877 is the seventh Bell number, $B_7$. It counts the number of distinct ways to partition a 7-element set into non-empty, disjoint subsets. Each partition is a distinct organizational principle for grouping the seven fundamental quantities.
+The right combinatorial object is the set of partitions itself. The number 877 is the seventh Bell number, $B_7$. It counts the number of distinct ways to partition a 7-element set into non-empty, disjoint subsets \cite{stanley}. Each partition is a distinct organizational principle for grouping the seven fundamental quantities.
 
 The Bell numbers begin
 \[
 B_1=1,\quad B_2=2,\quad B_3=5,\quad B_4=15,\quad B_5=52,\quad B_6=203,\quad B_7=877,\quad B_8=4140,\ \ldots
 \]
-This is OEIS A000110. Equivalently,
+This is OEIS A000110 \cite{oeis}. The Bell numbers satisfy the recurrence \cite{stanley}
+\[
+B_{n+1}=\sum_{k=0}^{n}\binom{n}{k}B_k,\qquad B_0=1.
+\]
+Equivalently,
 \[
 B_7=\sum_{k=1}^{7} S(7,k)=1+63+301+350+140+21+1=877,
 \]
@@ -139,6 +213,16 @@ This definition is phenomenological: it was constructed to behave sensibly (high
 
 \textbf{Why this is a problem.} A phenomenological metric can fit data but cannot predict it. If $\Xi$ is to be a law of the system rather than a curve-fitting exercise, it must be derived from the dynamical equations of the +1 Theory. This section provides that derivation.
 
+\subsection{Model Assumptions}
+
+The following choices define the model. They are not consequences of the partition lattice.
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+\item The 877 nodes correspond one-to-one to the partitions of the 7-element set. Each node carries a scalar activity $L_i$.
+\item The graph on those nodes is a modeling choice. This note does not derive the edge set from refinement; the toy simulation in Section~4 uses a 6-regular ring.
+\item The dynamics is assumed to be a gradient flow with a potential $V$.
+\item The map from the Lyapunov energy $E$ to the observable score $\Xi$ is a proxy assumption, not an identity.
+\end{itemize}
+
 \subsection{Derivation from the Lyapunov Function}
 
 Consider the dynamical system governing the law-nodes:
@@ -160,13 +244,13 @@ The time derivative of $E$ is:
 \[
 \frac{\dd E}{\dd t}=\sum_i\frac{\partial E}{\partial L_i}\frac{\dd L_i}{\dd t}=-\sum_i\left(\frac{\dd L_i}{\dd t}\right)^2\le 0.
 \]
-Thus $E$ is a Lyapunov function: it decreases monotonically along trajectories and is bounded below (since $V$ is bounded below by physicality). This proves global stability for gradient flows.
+Thus $E$ is a Lyapunov function: it decreases monotonically along trajectories and is bounded below (since $V$ is bounded below by physicality) \cite{khalil}. This proves global stability for the gradient-flow model, not for consciousness itself.
 
 \subsection{Connecting $E$ to $\Xi$}
 
-The Lyapunov function $E$ is not directly observable in neural data. We need a proxy that: (1) correlates with $E$, (2) can be computed from measurable quantities (neural time series), and (3) has a clear interpretation in terms of information and order.
+The Lyapunov function $E$ is not directly observable in neural data. We need a proxy that: (1) correlates with $E$, (2) can be computed from measurable quantities (neural time series), and (3) has a clear interpretation in terms of information and order. The score $\Xi$ below is that proxy. It is not a direct observable and it is not derived from $E$; the empirical protocol is meant to test whether the proxy is useful.
 
-Define the node entropy $H_i$ as the Shannon entropy of the node's activity distribution:
+Define the node entropy $H_i$ as the Shannon entropy of the node's activity distribution \cite{cover}:
 \[
 H_i=-\sum_k p_{ik}\log p_{ik},
 \]
@@ -212,7 +296,7 @@ The logarithm in $\Xi$ is not arbitrary. It arises from the requirement that $\X
 \[
 \Xi(A\cup B)=\Xi(A)+\Xi(B)
 \]
-if and only if $\Xi$ is a logarithmic function of local quantities. This is the same argument that derives Shannon entropy, free energy, and Fisher information---all fundamental quantities in information theory and statistical mechanics are logarithmic for this reason.
+if and only if $\Xi$ is a logarithmic function of local quantities. This is the same argument that derives Shannon entropy, free energy, and Fisher information---all fundamental quantities in information theory and statistical mechanics are logarithmic for this reason \cite{cover}.
 
 \textbf{Alternative forms considered and rejected:}
 
@@ -229,6 +313,54 @@ $\Xi=\max_i[I_i/H_i]$ & Only reflects single node; ignores network structure\\
 \end{tabular}
 \end{center}
 
+\section{A Synthetic Toy Simulation}
+\label{sec:toy}
+
+Before proposing an empirical test, we check that $\Xi$ is computable and non-trivial on a controlled system. This section is a toy demonstration, not the EEG/fMRI protocol.
+
+\subsection{Setup}
+
+We simulate 877 nodes on a 6-regular ring graph. Each node obeys
+\[
+\dot{x}_i=-x_i^3+a x_i+\kappa\left(\bar{x}_{\mathcal{N}(i)}-x_i\right)+\eta_i(t),
+\]
+where $a$ is the control parameter, $\kappa=0.35$ is the coupling, $\bar{x}_{\mathcal{N}(i)}$ is the mean of the six neighbours, and $\eta_i$ is Gaussian noise with standard deviation $0.06$. We integrate with $\Delta t=0.05$ for 420 steps, discard the first 220, and keep 200 samples. We average two seeds and sweep $a$ from $-1$ to $1$ in 21 steps.
+
+\subsection{Computing $\Xi$}
+
+For each node, $H_i$ is estimated from a 16-bin histogram of its activity. The correlation matrix $C_{ij}$ is the Pearson correlation over the 200 samples. We use $\beta=1$, $\alpha=0.15$, and $\varepsilon=10^{-6}$, as in Section~3. The score is
+\[
+\Xi=\sum_i s_i\log\left[\frac{1+\alpha\sum_{j\ne i}|C_{ij}|}{H_i+\varepsilon}\right].
+\]
+
+\subsection{Result}
+
+The order parameter $\langle|x|\rangle$ rises with $a$. The score $\Xi$ rises more sharply near $a=0$, peaks around $a\approx0.25$, and then declines as the nodes settle into the ordered wells. The peak is a property of this toy, not a predicted empirical value.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/xi_bifurcation_light.png}
+\caption{Synthetic 877-node toy simulation. Top: order parameter. Bottom: $\Xi$. The control parameter $a$ sweeps a double-well potential on a ring graph. This is not the EEG/fMRI protocol.}
+\label{fig:toy}
+\end{figure}
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\rowcolor{headbg}\color{white}\textbf{Control $a$} & \color{white}\textbf{$\langle|x|\rangle$} & \color{white}\textbf{$\Xi$}\\
+\midrule
+$-1.00$ & 0.0066 & 2.3578\\
+$0.00$ & 0.0244 & 2.8116\\
+$0.20$ & 0.2379 & 3.7839\\
+$0.30$ & 0.4080 & 3.8200\\
+$0.50$ & 0.6265 & 3.0430\\
+$1.00$ & 0.9082 & 2.4352\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The code is in the accompanying \texttt{xi-metric-sim} repository. \texttt{sim/partition\_lattice.py} verifies the 877 partitions, $S(7,k)$, and $\mu(\hat{0},\hat{1})$; \texttt{sim/xi\_toy.py} runs this simulation and writes the dark site figure, while \texttt{python sim/xi\_toy.py --paper} writes the light figure used above.
+
 \section{The Falsifiable AUROC Bet}
 
 \subsection{Why Falsifiability Is Non-Negotiable}
@@ -239,16 +371,18 @@ A theory that cannot be proven wrong is not a scientific theory---it is a belief
 
 \textbf{Why 0.85?} This threshold is chosen to be:
 \begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
-\item \emph{Ambitious but achievable.} State-of-the-art consciousness metrics (IIT's $\Phi$, GWS markers) achieve AUROCs of 0.80--0.90 in anesthesia discrimination tasks. 0.85 sits at the competitive frontier.
-\item \emph{Statistically distinguishable from chance.} With $n=20$ subjects, an AUROC of 0.85 has a 95\% confidence interval of approximately $[0.72,0.98]$, well above the null hypothesis of 0.50.
+\item \emph{Ambitious but achievable.} State-of-the-art consciousness metrics (IIT's $\Phi$, GWS markers) achieve AUROCs of 0.80--0.90 in anesthesia discrimination tasks \cite{tononi,dehaene,casali}. 0.85 sits at the competitive frontier.
+\item \emph{Statistically distinguishable from chance.} With $n=20$ subjects, an AUROC of 0.85 has an approximate 95\% confidence interval of $[0.72,0.98]$, well above the null hypothesis of 0.50.
 \item \emph{Clinically meaningful.} An AUROC of 0.85 implies that a randomly chosen conscious subject has an 85\% probability of having a higher $\Xi$ than a randomly chosen unconscious subject. This is sufficient for screening applications (e.g., anesthesia monitoring), though not for definitive diagnosis.
 \end{enumerate}
+
+The interval in item~2 is a rough binomial approximation \cite{hanley}. The test set contains repeated measures from the same subjects, so the analysis must use a clustered bootstrap or a mixed-effects model. The threshold 0.85 is a pre-specified design choice, not an empirical result.
 
 \subsection{Experimental Protocol}
 
 \textbf{Cohort.}
 \begin{itemize}[leftmargin=1.4em,itemsep=0.1em]
-\item Training set: 40 healthy adults, 5 states each (awake resting, N2 sleep, N3 sleep, propofol anesthesia, recovery). Total: 200 recordings.
+\item Training set: 40 healthy adults, 5 states each (awake resting, N2 sleep, N3 sleep, propofol anesthesia, recovery) \cite{purdon}. Total: 200 recordings.
 \item Test set: 20 independent subjects, same 5 states. Total: 100 recordings. The test set is not used for any parameter fitting, model selection, or hyperparameter tuning.
 \end{itemize}
 
@@ -259,7 +393,7 @@ A theory that cannot be proven wrong is not a scientific theory---it is a belief
 \item Preprocessing: EEG: bandpass 1--45 Hz, ICA artifact rejection, re-referenced to average. fMRI: slice-timing correction, motion correction, spatial normalization to MNI space, bandpass filtering 0.01--0.1 Hz.
 \end{itemize}
 
-\textbf{Atlas mapping.} The 877 law-nodes are mapped to 877 neural parcels using the Harvard--Oxford cortical and subcortical atlas:
+\textbf{Parcel mapping.} The 877 law-nodes are mapped to a proposed 877-parcel whole-brain parcellation. The anatomical labels draw on the Harvard--Oxford atlas \cite{desikan}, but the 877-parcel subdivision is model-defined. The parcel counts in the table are a design target, not the native Harvard--Oxford parcel count. The subdivision would need to be constructed and validated before the protocol could run.
 
 \begin{center}
 \begin{tabular}{@{}lll@{}}
@@ -312,7 +446,7 @@ P4: TMS perturbation & Transient $\Xi$ dip; integral below threshold $\times$ ti
 
 \textbf{Public commitment.} If the independent test cohort yields $\AUROC<0.85$, or if any two of the four pre-specified predictions (P1--P4) fail to replicate in independent labs, the author commits to:
 \begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
-\item Publishing a retraction note on arXiv within 30 days of final data analysis.
+\item Publishing a public retraction note on the project repository within 30 days of final data analysis, and on a preprint server if one is available.
 \item Updating all public-facing materials (website, GitHub, social media) to reflect the failure.
 \item Preserving the mathematical framework (combinatorial derivation, $\Xi$ formalism) as a ``toy model'' for educational purposes, with explicit disclaimers about empirical validity.
 \item Publishing a post-mortem analysis identifying which assumptions failed and how the theory could be modified or abandoned.
@@ -330,7 +464,7 @@ The choice of combinatorics (partitions of a 7-element set) over other mathemati
 
 \textbf{Constraint 2: Structural hierarchy.} Partition lattices naturally encode hierarchical organization (fine partitions at the bottom, coarse partitions at the top). This mirrors the hierarchical organization of neural systems (sensory $\to$ associative $\to$ executive $\to$ meta-cognitive).
 
-\textbf{Constraint 3: Known mathematical properties.} Partition lattices are well-studied objects with exact formulas, asymptotic expansions, and connections to representation theory. This means we can compute, prove, and generalize---unlike ad-hoc network architectures.
+\textbf{Constraint 3: Known mathematical properties.} Partition lattices are well-studied objects with exact formulas, asymptotic expansions, and connections to representation theory \cite{stanley}. This means we can compute, prove, and generalize---unlike ad-hoc network architectures.
 
 \subsection{Why Entropy and Not Energy?}
 
@@ -344,7 +478,7 @@ The $\Xi$-metric uses entropy ($H_i$) rather than energy ($E_i$) as the disorder
 
 \subsection{Why the Logarithm and Not a Power Law?}
 
-The logarithmic form of $\Xi$ was chosen for additivity, as discussed in Section 3.4. But there is a deeper reason: the logarithm is the unique function that converts multiplicative processes into additive ones. In consciousness, we believe that:
+The logarithmic form of $\Xi$ was chosen for additivity, as discussed in Section 3.5. But there is a deeper reason: the logarithm is the unique function that converts multiplicative processes into additive ones. In consciousness, we believe that:
 \begin{itemize}[leftmargin=1.4em,itemsep=0.1em]
 \item Local processes (single-node dynamics) are multiplicative: probabilities multiply.
 \item Global awareness (conscious experience) is additive: qualities sum to a unified whole.
@@ -358,7 +492,7 @@ The AUROC was chosen as the primary metric because:
 \item \emph{Class imbalance tolerance.} In consciousness studies, conscious and unconscious states may not be equally represented. AUROC is invariant to class prevalence.
 \item \emph{Threshold independence.} AUROC integrates over all possible classification thresholds, avoiding arbitrary choices about where to set $\Xi_{\mathrm{crit}}$ for diagnostic purposes.
 \item \emph{Clinical interpretability.} AUROC has a direct probabilistic interpretation (probability that a random conscious subject scores higher than a random unconscious subject), which is intuitive for clinicians.
-\item \emph{Comparability.} AUROC is the standard metric in consciousness research (IIT, GWS, perturbational complexity index), enabling direct comparison.
+\item \emph{Comparability.} AUROC is the standard metric in consciousness research (IIT, GWS, perturbational complexity index) \cite{hanley,casali}, enabling direct comparison.
 \end{enumerate}
 
 \subsection{Why 0.85 and Not 0.90 or 0.80?}
@@ -367,7 +501,7 @@ The threshold of 0.85 was chosen through a calibration of ambition and realism:
 \begin{itemize}[leftmargin=1.4em,itemsep=0.1em]
 \item 0.90 would be ideal but is likely unattainable with current neuroimaging noise levels. Setting it this high would doom the theory to failure even if it has merit.
 \item 0.80 would be achievable but unimpressive. It would not distinguish the +1 Theory from simpler heuristics (e.g., raw EEG power).
-\item 0.85 sits at the Pareto frontier: ambitious enough to be meaningful, realistic enough to be achievable, and aligned with state-of-the-art performance in the field.
+\item 0.85 sits at the Pareto frontier: ambitious enough to be meaningful, realistic enough to be achievable, and aligned with state-of-the-art performance in the field \cite{tononi,dehaene}.
 \end{itemize}
 
 \subsection{Why Pre-Specified Predictions?}
@@ -391,7 +525,35 @@ This document has accomplished three things:
 
 The +1 Theory is not proven. It is not even strongly supported. But it is now structured in a way that makes proof or disproof possible. That is the only standard that matters in science.
 
-The next step is execution: build the simulation, collect the data, compute the AUROC, and accept the result---whatever it is.
+The synthetic toy simulation is in the accompanying repository. The next step is the empirical protocol: construct and validate the 877-parcel mapping, collect the data, compute the AUROC, and accept the result---whatever it is.
+
+\begin{thebibliography}{99}
+
+\bibitem{pdg} Particle Data Group, \emph{Review of Particle Physics}, 2024. \url{https://pdg.lbl.gov/}.
+
+\bibitem{oeis} OEIS Foundation Inc., Sequence A000110, Bell numbers. \url{https://oeis.org/A000110}.
+
+\bibitem{stanley} R. P. Stanley, \emph{Enumerative Combinatorics}, Vol.~1, 2nd ed., Cambridge University Press, 2012.
+
+\bibitem{rota} G.-C. Rota, ``On the foundations of combinatorial theory I. Theory of M\"obius functions,'' \emph{Zeitschrift f\"ur Wahrscheinlichkeitstheorie und Verwandte Gebiete} 2 (1964), 340--368.
+
+\bibitem{khalil} H. K. Khalil, \emph{Nonlinear Systems}, 3rd ed., Prentice Hall, 2002.
+
+\bibitem{cover} T. M. Cover and J. A. Thomas, \emph{Elements of Information Theory}, 2nd ed., Wiley, 2006.
+
+\bibitem{hanley} J. A. Hanley and B. J. McNeil, ``The meaning and use of the area under a receiver operating characteristic (ROC) curve,'' \emph{Radiology} 143 (1982), 29--36.
+
+\bibitem{tononi} G. Tononi, ``An information integration theory of consciousness,'' \emph{BMC Neuroscience} 5 (2004), 42.
+
+\bibitem{dehaene} S. Dehaene and J.-P. Changeux, ``Experimental and theoretical approaches to conscious processing,'' \emph{Neuron} 70 (2011), 200--227.
+
+\bibitem{casali} A. G. Casali et al., ``A theoretically based index of consciousness independent of sensory processing and behavior,'' \emph{Science Translational Medicine} 5 (2013), 198ra105.
+
+\bibitem{desikan} R. S. Desikan et al., ``An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest,'' \emph{NeuroImage} 31 (2006), 968--980.
+
+\bibitem{purdon} P. L. Purdon et al., ``Electroencephalogram signatures of loss and recovery of consciousness from propofol,'' \emph{PNAS} 110 (2013), E1142--E1151.
+
+\end{thebibliography}
 
 \vspace{1.2em}
 \begin{center}

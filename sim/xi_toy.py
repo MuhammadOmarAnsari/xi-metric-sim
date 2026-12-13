@@ -8,6 +8,7 @@ The goal is to show how the metric behaves on a controlled toy system.
 Nothing here is evidence for or against the theory of consciousness.
 """
 
+import argparse
 from pathlib import Path
 
 import matplotlib
@@ -72,6 +73,10 @@ def xi_score(samples, alpha=0.15, beta=1.0, bins=16, epsilon=1e-6):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--paper", action="store_true", help="write the light paper figure")
+    args = parser.parse_args()
+
     order = []
     scores = []
 
@@ -89,6 +94,43 @@ def main():
 
     order = np.asarray(order)
     scores = np.asarray(scores)
+
+    if args.paper:
+        plt.rcParams.update({
+            "figure.facecolor": "white",
+            "axes.facecolor": "white",
+            "axes.edgecolor": "#333333",
+            "axes.labelcolor": "#222222",
+            "xtick.color": "#555555",
+            "ytick.color": "#555555",
+            "text.color": "#111111",
+            "font.family": "DejaVu Sans",
+            "font.size": 12,
+            "axes.titlesize": 14,
+            "axes.titleweight": "bold",
+        })
+
+        fig, axes = plt.subplots(2, 1, figsize=(7.4, 7.0), sharex=True, constrained_layout=True)
+        fig.suptitle("Synthetic 877-node toy network", fontsize=13, fontweight="bold")
+
+        axes[0].plot(CONTROL_VALUES, order, color="#4b5563", linewidth=2.2)
+        axes[0].axvline(0.0, color="#999999", linestyle="--", linewidth=1)
+        axes[0].set_title("Order parameter")
+        axes[0].set_ylabel("mean |x|")
+        axes[0].grid(alpha=0.25, color="#cccccc")
+
+        axes[1].plot(CONTROL_VALUES, scores, color="#0F7A52", linewidth=2.4)
+        axes[1].axvline(0.0, color="#999999", linestyle="--", linewidth=1)
+        axes[1].set_title("Stability score")
+        axes[1].set_xlabel("control parameter a")
+        axes[1].set_ylabel("Xi")
+        axes[1].grid(alpha=0.25, color="#cccccc")
+
+        output = Path(__file__).resolve().parent / "figures" / "xi_bifurcation_light.png"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(output, dpi=220, facecolor="white")
+        print(f"saved {output}")
+        return
 
     plt.rcParams.update({
         "figure.facecolor": "#0f1216",
