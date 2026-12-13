@@ -1,6 +1,7 @@
 # xi-metric-sim
 
-A working note and a toy simulation for a combinatorial network-stability model.
+A working note, a formal technical report, and a toy simulation for a
+combinatorial network-stability model.
 
 The note defines a stability score, Xi, over the 877 partitions of a 7-element set
 (the Bell number B7) and describes an AUROC test that would falsify the idea. The
@@ -11,10 +12,13 @@ synthetic. It does not reproduce the EEG/fMRI protocol described in the note.
 
 ## What is here
 
+- `paper/xi-metric-877-technical-report.pdf`: the 18-page formal technical report
+- `paper/xi-metric-877-technical-report.tex`: formal report LaTeX source
+- `paper/report-style.sty`: shared report style
 - `paper/xi-metric-falsifiable-framework-v2.3.pdf`: the 15-page working note
 - `paper/xi-metric-falsifiable-framework-v2.2.pdf`: previous revision, kept for history
-- `paper/xi-metric-falsifiable-framework.tex`: LaTeX source
-- `paper/figures/xi_bifurcation_light.png`: figure used in the note
+- `paper/xi-metric-falsifiable-framework.tex`: v2.3 LaTeX source
+- `paper/figures/xi_bifurcation_light.png`: figure used in both editions
 - `sim/partition_lattice.py`: enumerates the 877 partitions and checks B7, S(7,k), and mu(0,1)
 - `sim/xi_toy.py`: 877-node double-well toy network; computes Xi and plots the sweep
 - `sim/figures/xi_bifurcation.png`: dark figure for the site
@@ -51,6 +55,12 @@ Version 2.3 adds a status and scope box, an abstract, a notation table, a
 partition-lattice figure, references, and a synthetic 877-node toy simulation
 section. It also reframes the seven-parameter selection and the 877-parcel
 mapping, and adds statistical caveats to the AUROC protocol.
+
+The formal edition (`xi-metric-877-technical-report.pdf`, 18 pages) keeps the
+v2.3 claims and adds a related-work section, formal appendices for the Bell,
+width, and Möbius facts, a toy-simulation parameter table, AUROC interval and
+repeated-measures notes, and a threats-to-validity section. It is a technical
+report, not a peer-reviewed paper.
 
 ## What this is not
 

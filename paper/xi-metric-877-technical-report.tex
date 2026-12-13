@@ -1,0 +1,924 @@
+\documentclass[11pt]{article}
+\usepackage{report-style}
+
+\newcommand{\AUROC}{\operatorname{AUROC}}
+\newcommand{\dd}{\mathrm{d}}
+
+\hypersetup{
+  pdftitle={xi-metric-877: A Combinatorial Network-Stability Model with a Falsifiable AUROC Protocol},
+  pdfauthor={Omar Ansari},
+  pdfsubject={Technical report on the xi-metric-877 model},
+  pdfkeywords={Bell number, partition lattice, network stability, consciousness metric, AUROC, falsifiability}
+}
+
+\begin{document}
+
+\reporttitle
+  {xi-metric-877: A Combinatorial Network-Stability\\[0.2em] Model with a Falsifiable AUROC Protocol}
+  {A formal edition of the 877 working note}
+  {Report 3 \textperiodcentered\ Version 1.0}
+  {December 2026}
+
+\begin{abstract}
+\noindent
+This report studies a toy model that maps the 877 partitions of a 7-element
+set to a network of law-nodes and defines a stability score $\Xi$ from entropy
+and correlation. The combinatorial count is the seventh Bell number,
+$B_7=877$ (OEIS A000110), not the number of antichains in the partition
+lattice. We derive a Lyapunov energy for a gradient-flow model, define $\Xi$ as
+a proxy for that energy, and describe a proposed AUROC falsification protocol.
+A synthetic 877-node simulation shows that $\Xi$ is computable and non-trivial;
+it is not the EEG/fMRI experiment. The 877-parcel mapping is a proposed design,
+not an established atlas. The empirical protocol has not been run. The
+consciousness interpretation remains speculative. This is a technical report,
+not a peer-reviewed paper, and it is not a proven theory of consciousness.
+\end{abstract}
+
+\reportkeywords{Bell number; partition lattice; network stability; Xi metric; AUROC; falsifiability; consciousness science}
+
+\statusbox{\textbf{Status and scope.} This is a technical report, not a
+peer-reviewed paper. The 877 count is a combinatorial theorem. The network
+dynamics is a toy model. The 877-parcel mapping is a proposed design, and the
+empirical AUROC protocol has not been run. The consciousness interpretation
+remains speculative. The author designed the model, the simulation, and the
+protocol. AI coding tools were used for implementation; the author verified the
+combinatorial checks, the simulation outputs, and the claims reported here.}
+
+\section{Introduction}
+
+This report has three purposes: (1) to derive the number 877 from the
+combinatorics of partitions of a 7-element set and show that it is not
+arbitrary; (2) to define the stability score $\Xi$ precisely, with explicit
+model assumptions and computational caveats; and (3) to state a pre-specified
+falsification protocol---the AUROC bet---that would make the empirical claim
+testable rather than decorative.
+
+The motivating framework, called the +1 Theory, claims that individual
+consciousness can be modeled as a compact manifold $S$ over which 877
+interdependent law-nodes flow, stabilized by a meta-node $\sigma$ constrained
+by the +1 principle ($\sigma\notin S$). This report does not establish that
+claim. It treats the framework as a source of a concrete combinatorial model,
+a concrete score, and a concrete empirical test. The philosophical
+interpretation is kept separate from the mathematical and statistical claims.
+
+\subsection{What is established and what is proposed}
+
+Table~\ref{tab:status} separates the claims by status. This table is the
+shortest summary of the report.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\rowcolor{headbg}\color{white}\textbf{Claim} & \color{white}\textbf{Status} & \color{white}\textbf{Evidence}\\
+\midrule
+$B_7=877$ & Theorem & Stirling decomposition; OEIS A000110\\
+Width of $\Pi_7$ is $S(7,4)=350$ & Theorem & Sperner property of the partition lattice\\
+$\mu(\hat{0},\hat{1})=720$ & Theorem & Standard M\"obius formula\\
+$E$ is a Lyapunov function for the gradient-flow model & Theorem under assumptions & Direct computation\\
+$\Xi$ is a useful proxy for $E$ & Assumption & Not proven; toy check only\\
+The 877-node toy produces non-trivial $\Xi$ & Simulation result & Synthetic ring, two seeds\\
+The 877-parcel mapping is valid & Proposed & Not constructed or validated\\
+$\AUROC\ge0.85$ on human data & Proposed test & Not run\\
+Consciousness is the +1 manifold & Speculative & Not empirically established\\
+\bottomrule
+\end{tabular}
+\caption{Status of the claims in this report. The table is deliberately
+conservative: theorems, assumptions, simulation results, and proposals are not
+mixed.}
+\label{tab:status}
+\end{table}
+
+\subsection{Contributions}
+
+The report makes four contributions:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+\item a self-contained derivation of $B_7=877$ and the associated lattice
+  facts, with the antichain error corrected;
+\item a formal statement of the $\Xi$ model, including the assumptions that
+  connect the partition lattice to a dynamical system and the proxy assumption
+  that connects the energy to the score;
+\item a reproducible synthetic simulation that shows $\Xi$ is computable and
+  non-trivial, while explicitly not testing the consciousness claim;
+\item a pre-specified AUROC protocol with a public retraction commitment,
+  stated before any human data are collected.
+\end{enumerate}
+
+\subsection{Reading guide}
+
+Section~2 derives the combinatorial count. Section~3 defines the metric.
+Section~4 presents the toy simulation. Section~5 states the empirical protocol.
+Section~6 places the work in context. Section~7 lists threats to validity.
+Section~8 summarizes the status. The appendices contain proofs, the simulation
+algorithm, and statistical notes.
+
+\section{The Combinatorial Foundation}
+
+\subsection{Why seven elements}
+
+The choice of 7 is drawn from the Standard Model of particle physics. This
+report uses a reduced set of seven parameters: the three gauge couplings
+($g_1,g_2,g_3$), the Higgs vacuum expectation value ($v$), the Higgs mass
+($m_H$), and two CKM parameters ($\theta_{12}$ and $\delta_{\mathrm{CP}}$)
+\cite{pdg}. The Standard Model has more free parameters than this. The seven
+are a modeling choice chosen to span the gauge, Higgs, and flavor sectors; they
+are not a claim that the full parameter set has seven elements. The choice is
+empirically motivated, not mystical.
+
+\subsection{Partitions and the partition lattice}
+
+Given 7 elements, consider all ways to partition them into non-empty, disjoint
+subsets. The partitions form the partition lattice $\Pi_7$, ordered by
+refinement: $A\le B$ if every block of $A$ is contained in a block of $B$.
+The bottom element $\hat{0}$ is the finest partition (seven singleton blocks);
+the top element $\hat{1}$ is the coarsest partition (one block of seven).
+
+A partition represents a way of grouping the seven parameters into
+coarse-grained categories. For example, one partition might group
+$\{g_1,g_2,g_3\}$ as gauge couplings and $\{v,m_H\}$ as the Higgs sector,
+leaving $\{\theta_{12},\delta_{\mathrm{CP}}\}$ separate. The interpretation of
+a partition as an ``organizational principle'' is a modeling choice; the
+lattice itself is a mathematical object.
+
+\subsection{The Bell number}
+
+The number of partitions of a 7-element set is the seventh Bell number $B_7$.
+Table~\ref{tab:lattice} lists the lattice facts used in this report.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}l l l@{}}
+\toprule
+\rowcolor{headbg}\color{white}\textbf{Property} & \color{white}\textbf{Value} & \color{white}\textbf{Reason}\\
+\midrule
+Number of elements (partitions) & 877 & $B_7$\\
+Height (longest chain) & 7 & Finest to coarsest, one merge per step\\
+Width (largest antichain) & $S(7,4)=350$ & Sperner property; largest rank\\
+M\"obius value $\mu(\hat{0},\hat{1})$ & $+720$ & $(-1)^{n-1}(n-1)!$\\
+\bottomrule
+\end{tabular}
+\caption{Lattice facts for $\Pi_7$. The width is the size of the largest rank,
+not the total number of antichains.}
+\label{tab:lattice}
+\end{table}
+
+The Bell numbers begin
+\[
+B_1=1,\quad B_2=2,\quad B_3=5,\quad B_4=15,\quad B_5=52,\quad B_6=203,\quad
+B_7=877,\quad B_8=4140.
+\]
+This is OEIS A000110 \cite{oeis}. The Bell numbers satisfy the recurrence
+\cite{stanley}
+\[
+B_{n+1}=\sum_{k=0}^{n}\binom{n}{k}B_k,\qquad B_0=1.
+\]
+Equivalently,
+\[
+B_7=\sum_{k=1}^{7}S(7,k)=1+63+301+350+140+21+1=877,
+\]
+where $S(7,k)$ is the number of partitions of a 7-element set into exactly $k$
+blocks. Appendix~A proves the recurrence and the Stirling identity.
+
+\subsection{Why 877 is not arbitrary}
+
+Given the modeling choice that organizational principles are partitions of a
+7-element set, 877 is the exact count. It is not fitted, and it is not a
+special case of a more general fitted model. The count answers the question:
+``In how many structurally distinct ways can 7 elements be grouped?'' The
+answer is 877.
+
+This is weaker than saying that 877 is the unique combinatorial invariant in
+all of mathematics. Other combinatorial objects can also produce 877. The claim
+is conditional: \emph{if} organizational principles are modeled as partitions
+of a 7-element set, \emph{then} the count is $B_7=877$. The conditional is
+doing real work, and Section~7 treats it as a construct-validity issue.
+
+\subsection{The antichain correction}
+
+An earlier version of this note claimed that 877 was the number of antichains
+in the partition lattice. That was an error. The Bell number counts the
+partitions themselves. The largest antichain has size $S(7,4)=350$, and the
+total number of antichains is a different, larger quantity. The correction does
+not change the count 877; it changes what the count is counting.
+
+Figure~\ref{fig:pi3} shows the partition lattice for three elements. It has
+$B_3=5$ elements, not the ten antichains between them. The figure is a small
+visual check that the Bell number counts vertices, not cuts.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  every node/.style={draw=accent, rounded corners=3pt, fill=white, font=\small, inner sep=5pt},
+  edge/.style={draw=accent!55, line width=0.8pt}
+]
+\node (bottom) at (0,0) {$1|2|3$};
+\node (left) at (-2.2,1.7) {$12|3$};
+\node (mid) at (0,1.7) {$13|2$};
+\node (right) at (2.2,1.7) {$23|1$};
+\node (top) at (0,3.4) {$123$};
+\draw[edge] (bottom) -- (left);
+\draw[edge] (bottom) -- (mid);
+\draw[edge] (bottom) -- (right);
+\draw[edge] (left) -- (top);
+\draw[edge] (mid) -- (top);
+\draw[edge] (right) -- (top);
+\end{tikzpicture}
+\caption{The partition lattice $\Pi_3$ has five elements. The Bell number
+$B_3=5$ counts the partitions, not the ten antichains between them.}
+\label{fig:pi3}
+\end{figure}
+
+\section{The Xi Metric}
+
+\subsection{The original definition and its limitations}
+
+The original score was
+\[
+\Xi=\sum_i s_i\log\left[\frac{1+\alpha\sum_{j\ne i}|C_{ij}|}{H_i+\varepsilon}\right],
+\]
+where $H_i$ is an entropy, $C_{ij}$ is a correlation, $s_i$ is a normalized
+weight, and $\alpha,\varepsilon$ are constants. The definition was
+phenomenological: it was constructed to behave sensibly, with high $\Xi$ for
+ordered, integrated activity and low $\Xi$ for disordered activity. It was not
+derived from the dynamics.
+
+A phenomenological score can fit data without predicting it. The rest of this
+section states the model assumptions, derives a Lyapunov energy for a
+gradient-flow model, and defines $\Xi$ as a proxy for that energy. The proxy
+step is an assumption, not a theorem.
+
+\subsection{Model assumptions}
+
+The following choices define the model. They are not consequences of the
+partition lattice.
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+\item \textbf{Nodes.} The 877 nodes correspond one-to-one to the partitions of
+  the 7-element set. Each node carries a scalar activity $L_i$.
+\item \textbf{Graph.} The graph on the nodes is a modeling choice. This report
+  does not derive the edge set from refinement. The toy simulation uses a
+  6-regular ring.
+\item \textbf{Dynamics.} The dynamics is assumed to be a gradient flow with a
+  potential $V$.
+\item \textbf{Proxy.} The map from the Lyapunov energy $E$ to the observable
+  score $\Xi$ is a proxy assumption, not an identity.
+\item \textbf{Interpretation.} The score is a stability score for the model.
+  It is not a direct measure of consciousness.
+\end{enumerate}
+
+\subsection{The Lyapunov energy}
+
+Consider the dynamical system
+\[
+\frac{\dd L_i}{\dd t}=-\sum_j w_{ij}(L_i-L_j)+g(L_i,\sigma),
+\]
+where $w_{ij}=w_{ji}\ge0$ are symmetric edge weights and $g(L_i,\sigma)$ is a
+stabilizer coupling. Assume $g$ is a gradient flow,
+\[
+g(L_i,\sigma)=-\frac{\partial V}{\partial L_i},
+\]
+for some potential $V(L,\sigma)$. Define
+\[
+E=\frac{1}{2}\sum_{i<j}w_{ij}(L_i-L_j)^2+\sum_i V(L_i,\sigma).
+\]
+With symmetric weights, $\partial E/\partial L_i
+=\sum_j w_{ij}(L_i-L_j)+\partial V/\partial L_i$, so the stated dynamics is
+the gradient flow $\dd L_i/\dd t=-\partial E/\partial L_i$. Then
+\[
+\frac{\dd E}{\dd t}
+=\sum_i\frac{\partial E}{\partial L_i}\frac{\dd L_i}{\dd t}
+=-\sum_i\left(\frac{\dd L_i}{\dd t}\right)^2\le0.
+\]
+Thus $E$ is non-increasing along trajectories. If $V$ is bounded below, $E$ is
+bounded below and the model converges to an equilibrium under standard
+conditions \cite{khalil}. This is a statement about the gradient-flow model,
+not about consciousness.
+
+\subsection{From energy to the score}
+
+The energy $E$ is not directly observable in neural time series. The score
+$\Xi$ is a proxy built from observable quantities:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+\item the entropy $H_i$ of node $i$'s activity distribution, estimated from a
+  histogram or a spectral estimate \cite{cover};
+\item the Pearson correlation $C_{ij}$ between nodes $i$ and $j$ over a
+  time window;
+\item the stabilizer weight $s_i$, a normalized softmax over inverse entropy;
+\item the integration coefficient $I_i=1+\alpha\sum_{j\ne i}|C_{ij}|$.
+\end{itemize}
+The score is
+\[
+\Xi=\sum_i s_i\log\left[\frac{I_i}{H_i+\varepsilon}\right],
+\qquad
+s_i=\frac{\exp(-\beta H_i)}{\sum_j\exp(-\beta H_j)}.
+\]
+The absolute correlation is used because anticorrelated nodes are still
+coupled. The constant $\varepsilon=10^{-6}$ prevents division by zero. The
+parameters $\alpha>0$ and $\beta>0$ control the integration strength and the
+entropy weighting; they are not derived from the lattice.
+
+The softmax weight is a convenient choice: it is positive, normalized, and
+invariant to adding a constant to all entropies. It is not the only possible
+weighting, and the report does not claim uniqueness. The logarithmic term is
+chosen because it converts multiplicative local factors into additive
+contributions, which is the same reason entropy and free energy are
+logarithmic \cite{cover}. This is a design motivation, not a uniqueness proof.
+
+\subsection{Additivity and the logarithm}
+
+If a network splits into two independent components $A$ and $B$ with no
+cross-correlations, the unweighted log-ratios separate:
+\[
+\log\left[\frac{I_i}{H_i+\varepsilon}\right]
+\]
+depends only on node $i$ and its component. The weighted sum, however, uses a
+global softmax, so $\Xi(A\cup B)$ is not exactly $\Xi(A)+\Xi(B)$ unless the
+weights are normalized within each component. The correct statement is
+therefore narrower than ``the logarithm is necessary for additivity'':
+
+\begin{quote}
+The logarithm gives additive contributions from multiplicative local factors.
+The softmax normalization is global, so exact additivity across disconnected
+components requires a component-wise normalization or fixed weights. The
+report uses the global form and does not claim exact additivity.
+\end{quote}
+
+This distinction matters for the interpretation. A score that is additive over
+independent subsystems is easier to compare across networks. The current score
+is not exactly additive, and that is a limitation of the definition, not a
+hidden theorem.
+
+\subsection{Properties and computational notes}
+
+The score has several properties that matter for the empirical protocol:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+\item \textbf{Unboundedness.} $\Xi$ is not bounded above or below. Comparisons
+  are meaningful only within a fixed preprocessing pipeline and a fixed
+  histogram or spectral estimator.
+\item \textbf{Estimator dependence.} $H_i$ depends on the number of bins, the
+  window length, and the entropy estimator. The protocol must fix these
+  choices before looking at the test data.
+\item \textbf{Correlation is pairwise.} $C_{ij}$ is a pairwise linear
+  correlation. It does not capture higher-order interactions, and it can be
+  confounded by common inputs.
+\item \textbf{Parameter sensitivity.} $\alpha$ and $\beta$ change the score.
+  The toy uses fixed values; the protocol specifies cross-validation on the
+  training set only.
+\item \textbf{No causal claim.} A high $\Xi$ is an association, not evidence
+  that the network causes consciousness.
+\end{itemize}
+
+\section{A Synthetic Toy Simulation}
+
+\subsection{Setup}
+
+We simulate 877 nodes on a 6-regular ring graph. Each node obeys
+\[
+\dot{x}_i=-x_i^3+a x_i+\kappa\left(\bar{x}_{\mathcal{N}(i)}-x_i\right)+\eta_i(t),
+\]
+where $a$ is the control parameter, $\kappa=0.35$ is the coupling,
+$\bar{x}_{\mathcal{N}(i)}$ is the mean of the six neighbours, and $\eta_i$ is
+Gaussian noise with standard deviation $0.06$. We integrate with
+$\Delta t=0.05$ for 420 steps, discard the first 220, and keep 200 samples. We
+average two seeds and sweep $a$ from $-1$ to $1$ in 21 steps. The parameter
+table is Table~\ref{tab:toyparams} in Appendix~C.
+
+\subsection{Computing Xi}
+
+For each node, $H_i$ is estimated from a 16-bin histogram of its activity. The
+correlation matrix $C_{ij}$ is the Pearson correlation over the 200 samples.
+We use $\beta=1$, $\alpha=0.15$, and $\varepsilon=10^{-6}$, as in Section~3.
+The score is
+\[
+\Xi=\sum_i s_i\log\left[\frac{1+\alpha\sum_{j\ne i}|C_{ij}|}{H_i+\varepsilon}\right].
+\]
+
+\subsection{Results}
+
+Figure~\ref{fig:toy} shows the sweep, and Table~\ref{tab:toy} lists selected
+values. The order parameter $\langle|x|\rangle$ rises with $a$. The score $\Xi$
+rises more sharply near $a=0$, peaks around $a\approx0.25$, and then declines
+as the nodes settle into the ordered wells. The peak is a property of this toy,
+not a predicted empirical value.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/xi_bifurcation_light.png}
+\caption{Synthetic 877-node toy simulation. Top: order parameter. Bottom:
+$\Xi$. The control parameter $a$ sweeps a double-well potential on a ring
+graph. This is not the EEG/fMRI protocol.}
+\label{fig:toy}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{Control $a$} & \textbf{$\langle|x|\rangle$} & \textbf{$\Xi$}\\
+\midrule
+$-1.00$ & 0.0066 & 2.3578\\
+$0.00$ & 0.0244 & 2.8116\\
+$0.20$ & 0.2379 & 3.7839\\
+$0.30$ & 0.4080 & 3.8200\\
+$0.50$ & 0.6265 & 3.0430\\
+$1.00$ & 0.9082 & 2.4352\\
+\bottomrule
+\end{tabular}
+\caption{Selected values from the toy sweep. The full sweep is in the
+repository.}
+\label{tab:toy}
+\end{table}
+
+\subsection{What the toy shows and does not show}
+
+The toy shows that $\Xi$ is computable for 877 nodes, that it varies
+non-trivially with a control parameter, and that it peaks in the transition
+region of this particular double-well system. It does not show that $\Xi$
+tracks consciousness, that the 877-node graph is the right graph, or that the
+peak generalizes to neural data. It is a sanity check on the computation, not
+an empirical validation.
+
+The code is in the accompanying \texttt{xi-metric-sim} repository.
+\texttt{sim/partition\_lattice.py} verifies the 877 partitions, $S(7,k)$, and
+$\mu(\hat{0},\hat{1})$; \texttt{sim/xi\_toy.py} runs the simulation and writes
+the dark site figure, while \texttt{python sim/xi\_toy.py --paper} writes the
+light figure used above.
+
+\section{The Falsifiable AUROC Protocol}
+
+\subsection{Why falsifiability is non-negotiable}
+
+A theory that cannot be proven wrong is not a scientific theory. The +1 Theory
+makes strong claims about consciousness and stability. If those claims are to
+be taken seriously, they must be exposed to empirical risk. The AUROC bet is
+that exposure.
+
+\subsection{The bet and the threshold}
+
+\textbf{The bet.} We claim that the $\Xi$ score can discriminate between
+conscious and unconscious states with an area under the receiver operating
+characteristic curve ($\AUROC$) of at least 0.85 on an independent, held-out
+test cohort. If the observed $\AUROC$ falls below 0.85, the +1 Theory is
+falsified in its current empirical form, and the author commits to publicly
+retracting the empirical claims while preserving the mathematical framework as
+a toy model.
+
+The threshold 0.85 is a pre-specified design choice. It is not derived from a
+power calculation, and it is not a benchmark result. It is chosen because it is
+well above chance, high enough to be clinically interesting for a screening
+metric, and low enough that a useful signal could clear it. Published
+consciousness metrics such as the perturbational complexity index separate
+conscious from unconscious states with high accuracy in their original studies
+\cite{casali}; the 0.85 threshold is informed by that literature but is not a
+direct comparison.
+
+A rough calculation with 20 independent subjects suggests that an $\AUROC$ of
+0.85 is distinguishable from chance, but the interval is wide and the effective
+sample size is not 20 if each subject contributes multiple recordings. The test
+set has 100 recordings from 20 subjects, so the analysis must use a clustered
+bootstrap or a mixed-effects model. The threshold is a design choice, not an
+estimate.
+
+\subsection{Cohort and acquisition}
+
+The protocol is proposed, not executed. The cohort and acquisition parameters
+are design targets.
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+\item \textbf{Training set:} 40 healthy adults, 5 states each (awake resting,
+  N2 sleep, N3 sleep, propofol anesthesia, recovery) \cite{purdon}. Total: 200
+  recordings.
+\item \textbf{Test set:} 20 independent subjects, same 5 states. Total: 100
+  recordings. The test set is not used for parameter fitting, model selection,
+  or hyperparameter tuning.
+\item \textbf{Modality:} simultaneous EEG (64-channel, 500 Hz) and fMRI (3T,
+  TR = 0.7 s, whole-brain coverage).
+\item \textbf{Duration:} 10 minutes per state, with 2-minute transitions
+  discarded.
+\item \textbf{Preprocessing:} EEG bandpass 1--45 Hz, ICA artifact rejection,
+  average reference. fMRI slice-timing correction, motion correction, spatial
+  normalization to MNI space, bandpass 0.01--0.1 Hz.
+\end{itemize}
+
+\subsection{The 877-parcel mapping}
+
+The 877 law-nodes are mapped to a proposed 877-parcel whole-brain parcellation.
+The anatomical labels draw on the Harvard--Oxford atlas \cite{desikan}, but the
+877-parcel subdivision is model-defined. The parcel counts in
+Table~\ref{tab:parcels} are a design target, not the native Harvard--Oxford
+parcel count. The subdivision would need to be constructed and validated before
+the protocol could run.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}l r l@{}}
+\toprule
+\rowcolor{headbg}\color{white}\textbf{Category} & \color{white}\textbf{Parcels} & \color{white}\textbf{Illustrative regions}\\
+\midrule
+Sensory & 300 & V1, V2, V3, A1, S1, MT, MST (bilateral)\\
+Associative & 300 & IPL, SPL, dlPFC, TPJ, IT, HF (bilateral)\\
+Motor & 200 & M1, SMA, PM, striatum, cerebellum (bilateral)\\
+Meta & 77 & ACC, mPFC, PCC, insula, amygdala (bilateral + midline)\\
+\bottomrule
+\end{tabular}
+\caption{Illustrative parcel budget for the proposed 877-parcel mapping. The
+counts are a design target, not an anatomical validation.}
+\label{tab:parcels}
+\end{table}
+
+\subsection{Computing Xi and the classifier}
+
+For each parcel $i$ and each 30 s window (50\% overlap):
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+\item compute $H_i$ as spectral entropy of the EEG source-localized time series
+  or sample entropy of the BOLD signal \cite{richman};
+\item compute $C_{ij}$ as the Pearson correlation between all parcel pairs over
+  the window;
+\item compute $s_i=\exp(-\beta H_i)/\sum_j\exp(-\beta H_j)$ with $\beta=1.0$
+  (to be cross-validated on the training set);
+\item compute $I_i=1+\alpha\sum_{j\ne i}|C_{ij}|$ with $\alpha=0.15$ (to be
+  cross-validated on the training set);
+\item compute $\Xi=\sum_i s_i\log[I_i/(H_i+10^{-6})]$.
+\end{enumerate}
+The binary label is conscious (awake, recovery) versus unconscious (N2, N3,
+propofol). The classifier is logistic regression with L2 regularization
+($C=1.0$, cross-validated). The primary feature is $\Xi$ alone; a secondary
+analysis adds demographic covariates. The metric is $\AUROC$ on the held-out
+test set.
+
+\subsection{Pre-specified predictions}
+
+Beyond the $\AUROC$ threshold, four predictions are stated before data
+collection. They are speculative and are listed to make the theory easier to
+falsify, not because they are established. Table~\ref{tab:predictions} lists
+them.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+\rowcolor{headbg}\color{white}\textbf{Prediction} & \color{white}\textbf{Expected outcome} & \color{white}\textbf{Falsified if}\\
+\midrule
+P1: Ketamine dissociation & $\Xi$ increases despite behavioral unresponsiveness & $\Xi$ decreases or is unchanged\\
+P2: Psilocybin psychedelic & $\Xi$ decreases but remains above a critical value & $\Xi$ falls below critical or rises\\
+P3: Anoxic coma irreversibility & After a deep drop, no recovery above threshold & Recovery observed after a deep drop\\
+P4: TMS perturbation & A transient $\Xi$ dip tracks the reported ``blank'' & No correlation between the dip and the report\\
+\bottomrule
+\end{tabular}
+\caption{Pre-specified predictions. The thresholds and time windows are
+illustrative and must be fixed in a preregistration before data collection.}
+\label{tab:predictions}
+\end{table}
+
+\subsection{The retraction commitment}
+
+If the independent test cohort yields $\AUROC<0.85$, or if any two of the four
+predictions fail to replicate in independent labs, the author commits to:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+\item publishing a public retraction note on the project repository within 30
+  days of the final analysis, and on a preprint server if one is available;
+\item updating all public-facing materials to reflect the failure;
+\item preserving the mathematical framework as a toy model, with explicit
+  disclaimers about empirical validity;
+\item publishing a post-mortem analysis identifying which assumptions failed.
+\end{enumerate}
+
+The commitment is a costly signal. It does not make the theory true. It makes
+the theory easier to reject, which is the point.
+
+\section{Related Work}
+
+\subsection{Integrated information theory}
+
+Integrated information theory (IIT) defines consciousness in terms of
+integrated information, commonly denoted $\Phi$ \cite{tononi,oizumi}. IIT is a
+much broader and more developed framework than the model in this report. The
+$\Xi$ score is not $\Phi$: it is a weighted entropy--correlation proxy, not a
+measure of integrated information over a causal structure. The two should not
+be conflated.
+
+\subsection{Global workspace theory and PCI}
+
+Global workspace theory describes consciousness in terms of a broadcast
+workspace \cite{dehaene}. The perturbational complexity index (PCI) is an
+empirical measure designed to separate conscious from unconscious states using
+the complexity of the response to a perturbation \cite{casali}. PCI is a
+clinically motivated metric with human data; the $\Xi$ protocol is a proposed
+metric without human data. The AUROC threshold in this report is in the same
+spirit as PCI's discrimination goal, but the comparison is not empirical.
+
+\subsection{Entropy and complexity measures}
+
+Entropy and complexity measures are widely used in EEG and fMRI analysis.
+Spectral entropy, sample entropy, and Lempel--Ziv complexity are standard
+examples; sample entropy is used in the proposed fMRI path \cite{richman}. The
+$\Xi$ score combines entropy with pairwise correlation, which is a different
+construction. The report does not claim that $\Xi$ is a better complexity
+measure than these; it claims only that $\Xi$ is a computable summary of the
+model.
+
+\subsection{Network stability}
+
+Lyapunov stability is the standard language for deterministic dynamical
+systems \cite{khalil}. The energy in Section~3 is a Lyapunov function for a
+gradient-flow model. The step from a Lyapunov function to an observable score
+is not standard; it is the proxy assumption that the empirical protocol is
+meant to test. The report does not claim that neural dynamics is a gradient
+flow. The gradient-flow model is a tractable special case.
+
+\subsection{Difference from this work}
+
+The contribution here is not a new theory of consciousness. It is a narrow
+combination: a combinatorial count, a toy dynamical model, a proxy score, and a
+pre-specified falsification protocol. The report is explicit about which parts
+are theorems, which are assumptions, and which are proposals. That separation
+is the main methodological contribution.
+
+\section{Threats to Validity}
+
+\subsection{Construct validity}
+
+The central construct-validity threat is that $\Xi$ may not measure
+consciousness. It measures entropy, correlation, and a normalized weighting in
+a model. A high $\Xi$ could reflect arousal, signal quality, motion, or
+drug-induced changes in spectral content rather than consciousness. The
+protocol includes negative controls and a secondary analysis with covariates,
+but these do not eliminate the threat.
+
+A second threat is the 877 mapping. The partitions of a 7-element set are a
+mathematical object; the mapping from partitions to brain parcels is a design
+choice. The parcel budget in Table~\ref{tab:parcels} is illustrative. A
+different mapping could produce a different score.
+
+\subsection{Internal validity}
+
+The toy simulation is deterministic given the seed, but its parameters
+($\kappa=0.35$, noise $0.06$, $\beta=1$, $\alpha=0.15$) were chosen by hand.
+The peak of $\Xi$ near $a\approx0.25$ is a property of this parameterization.
+The simulation does not include a calibration step, and it does not test
+alternative graphs. A different graph or noise level could change the shape of
+the curve.
+
+The score also depends on the entropy estimator. A 16-bin histogram is a coarse
+choice; a different bin count or a spectral estimator could change the ranking
+of states. The protocol must fix the estimator before looking at the test data.
+
+\subsection{External validity}
+
+The simulation is synthetic and the protocol has not been run. There is no
+human data, no clinical population, and no cross-site replication. The results
+do not generalize to EEG/fMRI without an empirical study. The report does not
+claim that they do.
+
+\subsection{Statistical validity}
+
+The AUROC analysis has several statistical risks:
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+\item \textbf{Repeated measures.} The 100 test recordings come from 20 subjects.
+  Treating recordings as independent underestimates the variance. Use a
+  clustered bootstrap or a mixed-effects model.
+\item \textbf{Class imbalance.} The conscious and unconscious classes may not be
+  equally represented. AUROC is prevalence-invariant, but the confidence
+  interval still depends on the effective sample size.
+\item \textbf{Multiple predictions.} Four predictions plus the AUROC threshold
+  create multiple testing risk. The protocol should report all predictions and
+  not select the successful ones.
+\item \textbf{Researcher degrees of freedom.} The parcel mapping, entropy
+  estimator, window length, $\alpha$, and $\beta$ are choices. Pre-registration
+  and a held-out test set are the mitigations.
+\item \textbf{Confounding.} Age, medication dose, sedation level, and site can
+  affect both $\Xi$ and the label. The secondary analysis should include them.
+\end{itemize}
+
+\subsection{Interpretive validity}
+
+Even a successful AUROC test would not prove the +1 Theory. It would show that
+$\Xi$ discriminates between the labeled states in one cohort. That is
+consistent with many explanations, including a simpler spectral or arousal
+account. A failed test would falsify the current empirical claim, but it would
+not falsify every possible variant of the framework. The report states the
+falsification condition narrowly for that reason.
+
+\section{Conclusion}
+
+This report has done four things:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+\item derived $B_7=877$ and the associated lattice facts, with the antichain
+  error corrected;
+\item defined $\Xi$ with explicit assumptions, including the proxy assumption
+  that connects the energy to the score;
+\item presented a reproducible synthetic simulation that shows $\Xi$ is
+  computable and non-trivial, without claiming that it measures consciousness;
+\item stated a pre-specified AUROC protocol and a public retraction commitment
+  before any human data are collected.
+\end{enumerate}
+
+The +1 Theory is not proven. It is not strongly supported. The value of the
+work is that it is now structured so that it can fail in a specific, public
+way. The next step is the empirical protocol: construct and validate the
+877-parcel mapping, preregister the analysis, collect the data, compute the
+AUROC, and accept the result.
+
+\aicontribution{The author designed the model, the simulation, and the
+protocol. AI coding tools were used for implementation. The author verified the
+combinatorial checks, the simulation outputs, and the claims reported here.}
+
+\reportcitation{xi-metric-877: A Combinatorial Network-Stability Model with a Falsifiable AUROC Protocol}{3}{https://github.com/MuhammadOmarAnsari/xi-metric-sim}
+
+\appendix
+
+\section{Bell Recurrence and Stirling Identity}
+
+\subsection{Bell recurrence}
+
+Let $B_n$ be the number of partitions of $[n]=\{1,\dots,n\}$, with $B_0=1$.
+For $n\ge0$,
+\[
+B_{n+1}=\sum_{k=0}^{n}\binom{n}{k}B_k.
+\]
+\textbf{Proof.} Classify a partition of $[n+1]$ by the block that contains
+$n+1$. Suppose that block has size $n-k+1$; then it contains $n-k$ elements
+chosen from $[n]$, and the remaining $k$ elements form an arbitrary partition
+of a $k$-element set. There are $\binom{n}{n-k}=\binom{n}{k}$ choices for the
+block and $B_k$ partitions of the remainder. Summing over $k$ gives the
+recurrence. \hfill$\square$
+
+\subsection{Stirling decomposition}
+
+Let $S(n,k)$ be the number of partitions of $[n]$ into exactly $k$ non-empty
+blocks. Every partition has a unique number of blocks, so
+\[
+B_n=\sum_{k=0}^{n}S(n,k).
+\]
+For $n=7$,
+\[
+S(7,1)=1,\quad S(7,2)=63,\quad S(7,3)=301,\quad S(7,4)=350,
+\]
+\[
+S(7,5)=140,\quad S(7,6)=21,\quad S(7,7)=1,
+\]
+and the sum is $1+63+301+350+140+21+1=877$. \hfill$\square$
+
+\section{Width and Möbius Facts}
+
+\subsection{Height}
+
+The partition lattice $\Pi_n$ has height $n$. The finest partition has $n$
+blocks, the coarsest has one block, and a covering step merges exactly two
+blocks, reducing the block count by one. A chain from bottom to top therefore
+has $n$ elements and $n-1$ edges. No chain can be longer because the block
+count strictly decreases. For $n=7$, the height is 7. \hfill$\square$
+
+\subsection{Width}
+
+The partition lattice is rank-unimodal and has the Sperner property
+\cite{engel}. The rank $k$ consists of the partitions into $k$ blocks and has
+size $S(n,k)$. The largest antichain is therefore the largest rank. For
+$n=7$, the largest Stirling number is $S(7,4)=350$, so the width is 350. This
+is a statement about the largest antichain, not about the total number of
+antichains. \hfill$\square$
+
+\subsection{Möbius value}
+
+For the partition lattice, the Möbius function from bottom to top is
+\[
+\mu(\hat{0},\hat{1})=(-1)^{n-1}(n-1)!
+\]
+\cite{rota,stanley}. For $n=7$,
+\[
+\mu(\hat{0},\hat{1})=(-1)^6\,6!=720.
+\]
+\hfill$\square$
+
+\section{Toy Simulation Algorithm}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+\rowcolor{headbg}\color{white}\textbf{Parameter} & \color{white}\textbf{Value}\\
+\midrule
+Nodes & 877\\
+Graph & 6-regular ring (three neighbours per side)\\
+Coupling $\kappa$ & 0.35\\
+Noise standard deviation & 0.06\\
+Time step $\Delta t$ & 0.05\\
+Steps per run & 420\\
+Burn-in & 220\\
+Samples per run & 200\\
+Seeds & 7 and 11\\
+Control sweep & 21 values from $-1$ to $1$\\
+Entropy estimator & 16-bin histogram\\
+$\beta$ & 1.0\\
+$\alpha$ & 0.15\\
+$\varepsilon$ & $10^{-6}$\\
+\bottomrule
+\end{tabular}
+\caption{Parameters of the synthetic toy simulation. These values are fixed
+for the toy and are not empirically calibrated.}
+\label{tab:toyparams}
+\end{table}
+
+The algorithm is:
+\begin{enumerate}[leftmargin=1.4em,itemsep=0.15em]
+\item build the 6-regular ring;
+\item initialize activities and the random generator with the seed;
+\item integrate the stochastic double-well equation for 420 steps;
+\item discard the first 220 samples;
+\item estimate $H_i$ from a 16-bin histogram and $C_{ij}$ from the remaining
+  200 samples;
+\item compute $s_i$, $I_i$, and $\Xi$;
+\item average over the two seeds and repeat for each control value.
+\end{enumerate}
+
+\section{AUROC Intervals and Repeated Measures}
+
+The AUROC is the probability that a randomly chosen positive example receives a
+higher score than a randomly chosen negative example \cite{hanley}. It is
+prevalence-invariant, which is useful when conscious and unconscious states are
+unbalanced.
+
+For a fixed threshold and a simple random sample, a binomial interval gives a
+rough sense of uncertainty. With 20 independent subjects, a normal
+approximation for a proportion near 0.85 spans roughly 0.69 to 1.00 before
+clipping. This is illustrative, not a precise power calculation for AUROC,
+which is a rank statistic. The test set has 100 recordings from 20 subjects,
+and recordings from the same subject are correlated. The effective sample size
+is therefore closer to 20 than to 100 for subject-level generalization. The analysis must use a clustered bootstrap or a mixed-effects
+model \cite{efron}. A naive interval over 100 recordings would be too narrow.
+
+The protocol also fixes the threshold before data collection. A threshold
+chosen after looking at the test set would invalidate the test. The
+pre-registration should specify the AUROC threshold, the positive and negative
+labels, the preprocessing, the entropy estimator, the window length, the
+cross-validation grid for $\alpha$ and $\beta$, and the primary and secondary
+analyses \cite{nosek}.
+
+\section{Glossary}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{10.2cm}@{}}
+\toprule
+\rowcolor{headbg}\color{white}\textbf{Symbol} & \color{white}\textbf{Meaning}\\
+\midrule
+$B_n$ & Bell number: partitions of an $n$-element set\\
+$S(n,k)$ & Stirling number of the second kind\\
+$\Pi_7$ & partition lattice of a 7-element set\\
+$\mu(\hat{0},\hat{1})$ & M\"obius value from bottom to top of $\Pi_7$\\
+$H_i$ & Shannon entropy of node $i$\\
+$C_{ij}$ & Pearson correlation between nodes $i$ and $j$\\
+$s_i$ & softmax stabilizer weight of node $i$\\
+$I_i$ & integration coefficient of node $i$\\
+$\Xi$ & stability score\\
+$\varepsilon$ & small constant, $10^{-6}$\\
+$\AUROC$ & area under the receiver operating characteristic curve\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{99}\footnotesize
+\setlength{\itemsep}{0pt}
+\setlength{\parsep}{0pt}
+
+\bibitem{pdg} Particle Data Group, \emph{Review of Particle Physics}, 2024. \url{https://pdg.lbl.gov/}.
+
+\bibitem{oeis} OEIS Foundation Inc., Sequence A000110, Bell numbers. \url{https://oeis.org/A000110}.
+
+\bibitem{stanley} R. P. Stanley, \emph{Enumerative Combinatorics}, Vol.~1, 2nd ed., Cambridge University Press, 2012.
+
+\bibitem{rota} G.-C. Rota, ``On the foundations of combinatorial theory I. Theory of M\"obius functions,'' \emph{Zeitschrift f\"ur Wahrscheinlichkeitstheorie und Verwandte Gebiete} 2 (1964), 340--368.
+
+\bibitem{engel} K. Engel, \emph{Sperner Theory}, Cambridge University Press, 1997.
+
+\bibitem{khalil} H. K. Khalil, \emph{Nonlinear Systems}, 3rd ed., Prentice Hall, 2002.
+
+\bibitem{cover} T. M. Cover and J. A. Thomas, \emph{Elements of Information Theory}, 2nd ed., Wiley, 2006.
+
+\bibitem{hanley} J. A. Hanley and B. J. McNeil, ``The meaning and use of the area under a receiver operating characteristic (ROC) curve,'' \emph{Radiology} 143 (1982), 29--36.
+
+\bibitem{tononi} G. Tononi, ``An information integration theory of consciousness,'' \emph{BMC Neuroscience} 5 (2004), 42.
+
+\bibitem{oizumi} M. Oizumi, L. Albantakis, and G. Tononi, ``From the phenomenology to the mechanisms of consciousness: Integrated Information Theory 3.0,'' \emph{PLoS Computational Biology} 10 (2014), e1003588.
+
+\bibitem{dehaene} S. Dehaene and J.-P. Changeux, ``Experimental and theoretical approaches to conscious processing,'' \emph{Neuron} 70 (2011), 200--227.
+
+\bibitem{casali} A. G. Casali et al., ``A theoretically based index of consciousness independent of sensory processing and behavior,'' \emph{Science Translational Medicine} 5 (2013), 198ra105.
+
+\bibitem{richman} J. S. Richman and J. R. Moorman, ``Physiological time-series analysis using approximate entropy and sample entropy,'' \emph{American Journal of Physiology-Heart and Circulatory Physiology} 278 (2000), H2039--H2049.
+
+\bibitem{desikan} R. S. Desikan et al., ``An automated labeling system for subdividing the human cerebral cortex on MRI scans into gyral based regions of interest,'' \emph{NeuroImage} 31 (2006), 968--980.
+
+\bibitem{purdon} P. L. Purdon et al., ``Electroencephalogram signatures of loss and recovery of consciousness from propofol,'' \emph{PNAS} 110 (2013), E1142--E1151.
+
+\bibitem{efron} B. Efron and R. J. Tibshirani, \emph{An Introduction to the Bootstrap}, Chapman \& Hall, 1993.
+
+\bibitem{nosek} B. A. Nosek, C. R. Ebersole, A. C. DeHaven, and D. T. Mellor, ``The preregistration revolution,'' \emph{PNAS} 115 (2018), 2600--2606.
+
+\end{thebibliography}
+
+\end{document}
